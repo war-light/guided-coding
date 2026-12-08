@@ -1,0 +1,20 @@
+{
+  "name": "guided-coding",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "plugin",
+    "vscode"
+  ],
+  "dependencies": {
+    "@opencode/client": "^2.4.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test plugin/test/*.test.ts"
+  }
+}

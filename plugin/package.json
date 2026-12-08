@@ -1,0 +1,7 @@
+{
+  "name": "opencode-guide",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": { ".": "./index.ts", "./rpc": "./rpc.ts" },
+  "dependencies": { "@opencode/plugin": "2.4.6" }
+}

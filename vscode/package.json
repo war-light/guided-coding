@@ -1,0 +1,214 @@
+{
+  "name": "guided-coding",
+  "displayName": "Guided Coding",
+  "description": "In-editor coach for OpenCode guided-coding guides: step cards, checks, hints, deferred polish.",
+  "version": "0.0.9",
+  "publisher": "local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "guide.check",
+        "title": "Check step",
+        "category": "Guide",
+        "icon": "$(pass)"
+      },
+      {
+        "command": "guide.hint",
+        "title": "Hint",
+        "category": "Guide",
+        "icon": "$(lightbulb)"
+      },
+      {
+        "command": "guide.next",
+        "title": "Next step (advance)",
+        "category": "Guide",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "guide.openStep",
+        "title": "Open active step",
+        "category": "Guide"
+      },
+      {
+        "command": "guide.pickStep",
+        "title": "Go to step\u2026",
+        "category": "Guide"
+      },
+      {
+        "command": "guide.refresh",
+        "title": "Reconnect / refresh",
+        "category": "Guide"
+      },
+      {
+        "command": "guide.dismissHint",
+        "title": "Dismiss",
+        "category": "Guide",
+        "icon": "$(close)"
+      },
+      {
+        "command": "guide.skipPolish",
+        "title": "Skip this polish item",
+        "category": "Guide",
+        "icon": "$(debug-step-over)"
+      },
+      {
+        "command": "guide.finish",
+        "title": "Finish (leftovers, all tests, summary to OpenCode)",
+        "category": "Guide"
+      },
+      {
+        "command": "guide.takeMeThere",
+        "title": "Go to a place the hint names",
+        "category": "Guide"
+      },
+      {
+        "command": "guide.applyStep",
+        "title": "Apply step (the agent writes it)",
+        "category": "Guide",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "guide.applyHint",
+        "title": "Apply this (the agent makes this change)",
+        "category": "Guide",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "comments/commentThread/title": [
+        {
+          "command": "guide.check",
+          "group": "navigation@1",
+          "when": "commentController == guide && commentThread == guide-step"
+        },
+        {
+          "command": "guide.hint",
+          "group": "navigation@2",
+          "when": "commentController == guide && commentThread == guide-step"
+        },
+        {
+          "command": "guide.next",
+          "group": "navigation@3",
+          "when": "commentController == guide && commentThread == guide-step"
+        },
+        {
+          "command": "guide.dismissHint",
+          "group": "navigation@1",
+          "when": "commentController == guide && commentThread =~ /^guide-(note|hint)$/"
+        },
+        {
+          "command": "guide.check",
+          "group": "navigation@1",
+          "when": "commentController == guide && commentThread == guide-polish"
+        },
+        {
+          "command": "guide.hint",
+          "group": "navigation@2",
+          "when": "commentController == guide && commentThread == guide-polish"
+        },
+        {
+          "command": "guide.next",
+          "group": "navigation@3",
+          "when": "commentController == guide && commentThread == guide-polish"
+        },
+        {
+          "command": "guide.skipPolish",
+          "group": "navigation@4",
+          "when": "commentController == guide && commentThread == guide-polish"
+        },
+        {
+          "command": "guide.applyStep",
+          "group": "navigation@4",
+          "when": "commentController == guide && commentThread == guide-step"
+        },
+        {
+          "command": "guide.applyHint",
+          "group": "navigation@0",
+          "when": "commentController == guide && commentThread == guide-hint"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "guide.dismissHint",
+          "when": "false"
+        },
+        {
+          "command": "guide.skipPolish",
+          "when": "guide.active"
+        },
+        {
+          "command": "guide.takeMeThere",
+          "when": "false"
+        },
+        {
+          "command": "guide.applyStep",
+          "when": "guide.active"
+        },
+        {
+          "command": "guide.applyHint",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "guide.check",
+        "key": "ctrl+alt+enter",
+        "when": "guide.active"
+      },
+      {
+        "command": "guide.hint",
+        "key": "ctrl+alt+h",
+        "when": "guide.active && editorTextFocus"
+      },
+      {
+        "command": "guide.next",
+        "key": "ctrl+alt+]",
+        "when": "guide.loaded"
+      }
+    ],
+    "configuration": {
+      "title": "Guided Coding",
+      "properties": {
+        "guide.serverUrl": {
+          "type": "string",
+          "default": "",
+          "description": "OpenCode server URL. Empty = discover the local background service."
+        },
+        "guide.testTimeoutSeconds": {
+          "type": "number",
+          "default": 300,
+          "description": "Kill the step's test command after this many seconds."
+        },
+        "guide.autoFixTests": {
+          "type": "boolean",
+          "default": true,
+          "description": "When a test fails inside its own code (not an assertion), let the gate model repair the test: edits stay inside the failing test functions, asserts are never touched, and the repair is kept only if the re-run gets past the error."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc -p .",
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --skip-license -o guided-coding.vsix",
+    "test:e2e": "node build.mjs && node test/run.mjs",
+    "test:e2e:apply": "node build.mjs && GUIDE_E2E_SUITE=apply-suite.cjs node test/run.mjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.100.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2"
+  }
+}

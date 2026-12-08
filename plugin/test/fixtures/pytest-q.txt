@@ -1,0 +1,32 @@
+F.FE                                                                     [100%]
+==================================== ERRORS ====================================
+___________________ ERROR at setup of TestMigration.test_uses_db ___________________
+tests/test_migration.py:6: in migration
+    raise RuntimeError("database is down")
+E   RuntimeError: database is down
+=================================== FAILURES ===================================
+_ TestMigration.test_migrate_adds_the_three_columns_nullable_without_default _
+tests/test_migration.py:20: in test_migrate_adds_the_three_columns_nullable_without_default
+    added = operations([object()], "add_column")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_migration.py:12: in operations
+    if op.method != method:
+       ^^^^^^^^^
+E   AttributeError: 'object' object has no attribute 'method'
+------------------------------ Captured log setup ------------------------------
+INFO     app:sso.py:27 OAuth Client registered successfully
+_______________________ TestMigration.test_rollback_drops _______________________
+tests/test_migration.py:24: in test_rollback_drops
+    assert sorted(["b", "a"]) == ["a", "b", "c"]
+E   AssertionError: assert ['a', 'b'] == ['a', 'b', 'c']
+E     Right contains one more item: 'c'
+=============================== warnings summary ===============================
+app/__init__.py:7
+  MonkeyPatchWarning: Monkey-patching ssl after ssl has already been imported
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_migration.py::TestMigration::test_other
+FAILED tests/test_migration.py::TestMigration::test_migrate_adds_the_three_columns_nullable_without_default
+FAILED tests/test_migration.py::TestMigration::test_rollback_drops - AssertionError: assert ['a', 'b'] == ['a', ...
+ERROR tests/test_migration.py::TestMigration::test_uses_db - RuntimeError: database is down
+2 failed, 1 passed, 1 error in 0.40s

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "slug": "demo-orders",
+  "repo": "demo-repo",
+  "test_cmd": "python3 -m pytest {targets} -q -p no:cacheprovider",
+  "lint_cmd": "ruff check {files}",
+  "decisions": [
+    {
+      "text": "Orders live in the in-memory ORDERS list; no database.",
+      "why": "Demo repo: keeps the tests self-contained.",
+      "source": "plan"
+    },
+    {
+      "text": "Anonymous users get Unauthorized, bad payloads BadRequest, raised (not returned).",
+      "why": "Same errors the checkout handler already maps to 401/400.",
+      "source": "plan"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "create_order: happy path, auth, bad payload",
+      "anchor": {
+        "file": "orders.py",
+        "symbol": "create_order"
+      },
+      "why": "Checkout needs to store an order and show it right after the cart is confirmed.",
+      "depends_on": [],
+      "todos": [
+        {
+          "n": 1,
+          "text": "reject anonymous users with Unauthorized",
+          "why": "orders belong to a user",
+          "how": "compare `user` with None at the top of the function and `raise Unauthorized()`"
+        },
+        {
+          "n": 2,
+          "text": "validate payload['items'] and raise BadRequest",
+          "why": "fail before touching storage",
+          "how": "read `payload.get(\"items\")`; if it is missing or empty, `raise BadRequest(\"items required\")`"
+        },
+        {
+          "n": 3,
+          "text": "build the order dict, append to ORDERS, return it",
+          "why": "checkout shows it next",
+          "how": "build a dict with `user_id`, `items` and `total_qty` (sum of each item's `qty`), `ORDERS.append(...)` it and return it"
+        }
+      ],
+      "mvp": {
+        "tests": [
+          "tests/test_orders.py::test_creates_order",
+          "tests/test_orders.py::test_rejects_anonymous",
+          "tests/test_orders.py::test_rejects_missing_items"
+        ],
+        "checks": [
+          "the returned order includes user_id and total_qty"
+        ]
+      },
+      "polish": [
+        {
+          "id": "p1",
+          "kind": "test",
+          "ref": "tests/test_orders.py::test_rejects_non_positive_qty",
+          "text": "qty must be a positive int",
+          "severity": "must"
+        },
+        {
+          "id": "p2",
+          "kind": "check",
+          "text": "payload=None is handled as BadRequest, not TypeError",
+          "severity": "must"
+        },
+        {
+          "id": "p3",
+          "kind": "check",
+          "text": "order gets a unique id",
+          "severity": "should"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "list_orders for the current user",
+      "anchor": {
+        "file": "orders.py"
+      },
+      "why": "The order history page lists the user's orders.",
+      "depends_on": [
+        "s1"
+      ],
+      "todos": [],
+      "mvp": {
+        "tests": [],
+        "checks": [
+          "returns only the current user's orders"
+        ]
+      },
+      "polish": []
+    }
+  ]
+}

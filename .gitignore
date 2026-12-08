@@ -1,0 +1,9 @@
+node_modules/
+*.vsix
+__pycache__/
+.pytest_cache/
+vscode/dist/
+vscode/.vscode-test/
+.vscode-test/
+# local only: trial transcripts and evals built on client code
+private/
